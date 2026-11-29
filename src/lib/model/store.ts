@@ -9,6 +9,7 @@ type Store = {
   error: string | null;
   tail: Promise<void>;
   pending: Promise<ModelSnapshot> | null;
+  pendingJobs: number;
 };
 
 const KEY = "__eigentsarStore";
@@ -21,16 +22,30 @@ function store(): Store {
   return holder[KEY];
 }
 
+holder[KEY] = {
+  current: null,
+  error: null,
+  tail: Promise.resolve(),
+  pending: null,
+  pendingJobs: 0,
+};
+
 export function enqueue<T>(job: () => Promise<T>): Promise<T> {
   const s = store();
+  s.pendingJobs++;
+
   const run = s.tail.then(job, job);
-  s.tail = run.then(
+  const tracked = run.finally(() => {
+    s.pendingJobs--;
+  });
+
+  s.tail = tracked.then(
     () => undefined,
     () => undefined,
   );
-  return run;
-}
 
+  return tracked;
+}
 async function build(k: number): Promise<ModelSnapshot> {
   const train = await loadSplit("train");
   const model = buildPca(train.X, k);
@@ -104,4 +119,26 @@ export function snapshot(): ModelSnapshot {
     throw new Error(`Model belum siap${s.error ? `: ${s.error}` : ""}`);
   }
   return s.current;
+}
+
+export function modelStatus() {
+  const s = store();
+  const current = s.current;
+
+  return {
+    status: s.pendingJobs > 0
+      ? "building"
+      : current
+        ? "ready"
+        : s.error
+          ? "error"
+          : "not_ready",
+    error: s.error,
+    version: current?.version ?? null,
+    k: current?.k ?? null,
+    r: current?.r ?? null,
+    nImages: current?.nImages ?? null,
+    nSubjects: current?.nSubjects ?? null,
+    createdAt: current?.createdAt ?? null,
+  };
 }
