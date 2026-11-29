@@ -1,0 +1,465 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+% Format halaman dan paket
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.3cm,headheight=42pt,headsep=0.55cm,footskip=1cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\setstretch{1.08}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0pt}
+\renewcommand{\chaptername}{BAB}
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\bibname}{Daftar Pustaka}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\urlstyle{same}
+\raggedbottom
+
+% Ubah informasi sampul dan header di sini
+\newcommand{\matakuliah}{IF2123 Aljabar Linier dan Geometri}
+\newcommand{\jenislaporan}{Laporan Tugas Besar 2}
+\newcommand{\judulproyek}{PENGENALAN WAJAH MENGGUNAKAN EIGENFACES}
+\newcommand{\semesterlaporan}{Semester I Tahun 2026/2027}
+\newcommand{\namakelompok}{Kelompok 52}
+
+\newcommand{\runningheader}{%
+  \begin{tabular}{@{}r@{}}
+    \matakuliah \\
+    \jenislaporan \\
+    \semesterlaporan
+  \end{tabular}%
+}
+
+% Header dan footer menyerupai PDF contoh
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\runningheader}
+\fancyfoot[L]{\small\namakelompok}
+\fancyfoot[R]{\small Halaman \thepage\ dari \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Samakan halaman pembuka bab dengan halaman lainnya
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[R]{\small\runningheader}
+  \fancyfoot[L]{\small\namakelompok}
+  \fancyfoot[R]{\small Halaman \thepage\ dari \pageref{LastPage}}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% Gaya judul bab dan subbab
+\titleformat{\chapter}[hang]
+  {\normalfont\bfseries\Large}
+  {\chaptername~\thechapter}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{0.7cm}
+\titleformat{\section}
+  {\normalfont\bfseries\large}
+  {\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{0.7cm}{0.2cm}
+\titleformat{\subsection}
+  {\normalfont\bfseries\normalsize}
+  {\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{0.5cm}{0.15cm}
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\normalsize}
+  {\thesubsubsection}{0.8em}{}
+\titlespacing*{\subsubsection}{0pt}{0.35cm}{0.1cm}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  citecolor=black
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  showstringspaces=false
+}
+
+\begin{document}
+
+% Sampul
+\begin{titlepage}
+  \thispagestyle{fancy}
+  \centering
+
+  \vspace*{0.25cm}
+  {\Large \jenislaporan\par}
+  \vspace{0.45cm}
+  {\large \matakuliah\par}
+  \vspace{0.65cm}
+  {\large\bfseries \judulproyek\par}
+  \vspace{0.55cm}
+  {\large \semesterlaporan\par}
+
+  \vspace{0.7cm}
+  % Foto sampul tersimpan relatif terhadap main.tex di folder image/
+  \includegraphics[
+    width=6.3cm,
+    height=8.7cm,
+    keepaspectratio
+  ]{image/Foto-algeo2.jpeg}\par
+
+  \vspace{0.45cm}
+  {\large \namakelompok\par}
+  \vspace{0.2cm}
+  \begin{tabular}{@{}lr@{}}
+    Muhammad Faiz Ramadhan 13525078
+  \end{tabular}
+
+  \vfill
+  {\large LABORATORIUM ILMU DAN REKAYASA KOMPUTASI\par}
+  {\large PROGRAM STUDI TEKNIK INFORMATIKA\par}
+  {\large SEKOLAH TEKNIK ELEKTRO DAN INFORMATIKA\par}
+  {\large INSTITUT TEKNOLOGI BANDUNG\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% BAB 1 - Pendahuluan
+\chapter{Pendahuluan}
+
+\section{Deskripsi Masalah}
+
+Aplikasi ini dibuat untuk mengenali identitas subjek berdasarkan citra wajah yang diunggah pengguna. Sistem membandingkan citra tersebut dengan citra-citra yang tersimpan pada dataset training, kemudian menampilkan subjek dengan representasi citra yang paling dekat. Keluaran sistem berupa subjek hasil prediksi dan citra training yang menjadi pembanding terdekat.
+
+Pengenalan dilakukan dengan metode \textit{Eigenfaces} berbasis \textit{Principal Component Analysis} (PCA). Metode ini mengubah citra wajah menjadi vektor piksel, lalu merepresentasikan setiap citra menggunakan sejumlah komponen utama. Sistem membandingkan representasi citra kueri dengan representasi citra training menggunakan jarak Euclidean. Karena citra wajah memiliki banyak piksel, reduksi dimensi diperlukan agar proses perbandingan dapat dilakukan pada ruang fitur yang lebih ringkas.
+
+\section{Latar Belakang}
+
+Citra wajah dapat memiliki ukuran dan jumlah piksel yang besar. Perbedaan pencahayaan, ekspresi, dan sudut pengambilan gambar juga dapat mengubah nilai piksel meskipun citra berasal dari subjek yang sama. Jika citra dibandingkan langsung berdasarkan seluruh pikselnya, perbedaan tersebut dapat menyulitkan sistem dalam menentukan kemiripan identitas.
+
+Eigenfaces menggunakan PCA untuk mencari arah variasi utama pada kumpulan citra training. Citra kemudian diproyeksikan ke ruang berdimensi lebih rendah yang dibentuk oleh komponen-komponen tersebut. Representasi yang lebih ringkas ini memungkinkan sistem membandingkan pola citra berdasarkan variasi yang dipelajari dari data training.
+
+Metode tersebut diterapkan dalam aplikasi web agar pengguna dapat melihat data subjek, mengunggah citra untuk dikenali, serta menambahkan citra ke dataset. Aplikasi juga menyediakan pengaturan jumlah komponen utama yang digunakan, sehingga pengaruh nilai $k$ terhadap hasil pengenalan dapat diamati melalui pengujian.
+
+\section{Tujuan}
+
+Tujuan proyek ini adalah membangun aplikasi web pengenalan wajah menggunakan metode Eigenfaces berbasis PCA. Secara khusus, proyek ini bertujuan untuk:
+
+\begin{enumerate}
+  \item menerapkan prapemrosesan citra yang mengubah gambar menjadi vektor grayscale berukuran tetap;
+  \item menghitung \textit{mean face} dan membentuk basis eigenfaces melalui dekomposisi matriks;
+  \item memproyeksikan citra training dan citra kueri ke ruang eigenfaces;
+  \item menentukan subjek hasil pengenalan dengan membandingkan jarak Euclidean terhadap representasi citra training;
+  \item menyediakan antarmuka untuk melihat dataset, mengunggah citra kueri, mengatur nilai $k$, dan menambahkan citra ke dataset; serta
+  \item mengevaluasi pengaruh beberapa nilai $k$ terhadap akurasi pada data validation dan waktu pengenalan.
+\end{enumerate}
+
+\section{Ruang Lingkup}
+
+Proyek ini menggunakan dataset Georgia Tech yang dibagi menjadi data training dan validation. Pada manifest awal, data terdiri atas 550 citra training dan 100 citra validation dari 50 subjek. Data validation digunakan untuk mengevaluasi hasil pengenalan dan tidak digunakan dalam perhitungan \textit{mean face} atau pembentukan basis PCA.
+Masukan aplikasi berupa satu citra JPEG atau PNG dengan ukuran maksimum 10 MB. Citra diputar mengikuti orientasi metadata, diratakan dengan latar putih, diubah ukurannya menjadi $64 \times 80$ piksel, dikonversi ke grayscale, lalu disusun menjadi vektor berdimensi 5120. Sistem tidak melakukan deteksi atau pemotongan wajah secara otomatis, sehingga citra masukan diharapkan sudah menampilkan wajah dengan cukup jelas.
+
+Pengenalan dilakukan dengan memproyeksikan citra ke ruang PCA dan mencari citra training terdekat menggunakan jarak Euclidean. Nilai $k$ menentukan jumlah komponen utama yang dipakai dan nilai awal aplikasi adalah 40. Aplikasi memilih subjek dari citra training yang jaraknya paling kecil; sistem belum menggunakan ambang batas untuk menolak wajah yang tidak dikenal. Karena itu, hasil dapat dipengaruhi oleh pencahayaan, ekspresi, sudut wajah, dan latar belakang citra.
+
+% BAB 2 - Dasar Teori
+\chapter{Dasar Teori}
+
+\section{Eigenvalue dan Eigenvector}
+
+Untuk suatu matriks persegi $A$, vektor tak nol $\mathbf{v}$ disebut \textit{eigenvector} apabila perkalian matriks tersebut dengan vektor hanya mengubah panjang vektor dengan faktor skalar tanpa mengubah arah garisnya. Faktor skalar tersebut disebut \textit{eigenvalue} $\lambda$. Hubungan keduanya dituliskan sebagai:
+
+\[\displaystyle A\mathbf{v} = \lambda\mathbf{v}.\]
+
+Dalam PCA, eigenvector menunjukkan arah variasi data, sedangkan eigenvalue menunjukkan besarnya variasi pada arah tersebut. Arah dengan eigenvalue yang lebih besar menjelaskan variasi data yang lebih besar. Dengan mengurutkan eigenvector berdasarkan eigenvalue dari yang terbesar, PCA dapat memilih sejumlah arah yang paling mewakili variasi pada dataset.
+
+Pada implementasi EigenTSAR, program membentuk matriks Gram $G = A^T A$ dari data training yang telah di-\textit{mean-center}. Algoritma Jacobi digunakan untuk mencari eigenvalue dan eigenvector matriks tersebut. Hasilnya membantu program menghitung vektor singular yang digunakan untuk membentuk basis eigenfaces.
+
+\section{Singular Value Decomposition}
+
+\textit{Singular Value Decomposition} (SVD) menguraikan matriks $A$ menjadi tiga matriks:
+
+\[\displaystyle A = U\Sigma V^T.\]
+
+Kolom-kolom $U$ disebut vektor singular kiri dan berada pada ruang fitur citra. Kolom-kolom $V$ disebut vektor singular kanan dan menggambarkan kombinasi pada ruang sampel. Matriks diagonal $\Sigma$ berisi singular value $\sigma_i$, yang diurutkan dari nilai terbesar ke terkecil. Kuadrat singular value, yaitu $\sigma_i^2$, sebanding dengan besarnya variasi data pada komponen ke-$i$.
+
+Program membentuk matriks Gram $G = A^T A$, kemudian mencari eigenvalue dan eigenvector-nya dengan algoritma Jacobi. Hubungan antara eigenvalue $\lambda_i$ dari $G$ dan singular value adalah:
+
+\[\displaystyle \lambda_i = \sigma_i^2, \qquad \sigma_i = \sqrt{\lambda_i}.\]
+
+Setelah eigenvalue diurutkan, program membentuk vektor singular kiri dengan hubungan:
+
+\[\displaystyle \mathbf{u}_i = \frac{A\mathbf{v}_i}{\sigma_i}.\]
+
+Program hanya membentuk sejumlah komponen yang diperlukan. Dengan demikian, jika nilai $k$ lebih kecil daripada rank matriks, program tidak perlu menyimpan seluruh basis.
+
+\section{Principal Component Analysis}
+
+\textit{Principal Component Analysis} (PCA) adalah metode untuk merepresentasikan data dalam sejumlah arah baru yang saling ortogonal dan diurutkan berdasarkan besarnya variasi yang dijelaskan. Dalam pengenalan wajah, setiap citra yang sudah dipraproses dipandang sebagai satu vektor. PCA mencari basis yang merangkum pola variasi utama pada kumpulan citra training.
+
+Jika terdapat $n$ citra dan setiap citra memiliki $d$ fitur piksel, matriks data $X$ berukuran $d \times n$. Setiap kolom matriks merupakan satu citra. Pada program ini, setiap citra diubah menjadi 5120 fitur, yaitu hasil dari ukuran $64 \times 80$ piksel.
+
+\subsection{Mean Face dan Mean-Centering}
+
+\textit{Mean face} adalah citra rata-rata yang diperoleh dengan menghitung rata-rata nilai setiap fitur piksel dari seluruh citra training. Jika $\mathbf{x}_j$ adalah vektor citra training ke-$j$, maka \textit{mean face} $\boldsymbol{\mu}$ dihitung sebagai:
+
+\[\displaystyle \boldsymbol{\mu} = \frac{1}{n}\sum_{j=1}^{n}\mathbf{x}_j.\]
+
+Selanjutnya, setiap citra training dikurangi dengan \textit{mean face}. Proses ini disebut \textit{mean-centering}:
+
+\[\displaystyle \mathbf{a}_j = \mathbf{x}_j - \boldsymbol{\mu}.\]
+
+Proses tersebut memusatkan data agar PCA menganalisis variasi citra terhadap rata-ratanya. Tanpa \textit{mean-centering}, komponen utama dapat lebih banyak mewakili nilai rata-rata umum atau tingkat kecerahan citra daripada pola perubahan wajah antar-subjek. Pada program, \textit{mean face} dihitung hanya dari data training dan disimpan di dalam model untuk digunakan kembali saat memproses citra kueri.
+
+\subsection{Eigenfaces dan Pemilihan Nilai $k$}
+
+Eigenfaces adalah basis atau pola wajah yang dibentuk dari vektor singular kiri utama pada matriks citra yang sudah di-\textit{mean-center}. Setiap kolom $U$ menggambarkan satu arah variasi di ruang fitur piksel. Kolom tersebut dapat divisualisasikan kembali sebagai citra berukuran $80 \times 64$ piksel sehingga terlihat sebagai pola yang disebut eigenface.
+
+Nilai $k$ menyatakan jumlah kolom basis yang dipertahankan. Program mengambil $k$ komponen pertama yang memiliki singular value terbesar. Nilai awal yang digunakan aplikasi adalah $k = 40$. Kontribusi kumulatif variasi sampai komponen ke-$k$ dihitung dari kuadrat singular value:
+
+\[\displaystyle \operatorname{VR}(k) = \frac{\sum_{i=1}^{k}\sigma_i^2}{\sum_{i=1}^{r}\sigma_i^2},\]
+
+dengan $r$ adalah rank numerik data. Nilai $k$ yang lebih kecil menghasilkan representasi yang lebih ringkas, tetapi mungkin membuang informasi pembeda. Nilai $k$ yang lebih besar mempertahankan lebih banyak variasi, tetapi juga dapat memasukkan variasi yang kurang membantu pengenalan. Karena itu, nilai yang sesuai perlu ditentukan melalui pengujian pada data validation.
+
+\subsection{Proyeksi Citra}
+
+Setelah basis $U_k$ yang berisi $k$ eigenfaces dipilih, setiap citra training diproyeksikan ke ruang berdimensi $k$. Jika $A$ adalah matriks citra training yang telah di-\textit{mean-center}, matriks proyeksi training $Z$ dihitung sebagai:
+
+\[\displaystyle Z = U_k^T A.\]
+
+Untuk citra kueri dengan vektor piksel $\mathbf{x}_q$, program terlebih dahulu mengurangi \textit{mean face}, lalu memproyeksikannya menggunakan basis yang sama:
+
+\[\displaystyle \mathbf{z}_q = U_k^T\left(\mathbf{x}_q - \boldsymbol{\mu}\right).\]
+
+Hasil proyeksi $\mathbf{z}_q$ adalah representasi ringkas citra kueri dalam ruang eigenfaces. Agar dapat dibandingkan secara konsisten, \textit{mean face} dan basis yang digunakan untuk memproyeksikan citra kueri harus berasal dari model yang sama dengan model yang digunakan untuk memproyeksikan citra training.
+
+\section{Jarak Euclidean dan Nearest Neighbor}
+
+Setelah citra berada di ruang eigenfaces, program menghitung jarak antara proyeksi kueri $\mathbf{z}_q$ dan proyeksi setiap citra training $\mathbf{z}_j$. Jarak Euclidean didefinisikan sebagai:
+
+\[\displaystyle d(\mathbf{z}_q,\mathbf{z}_j) = \sqrt{\sum_{i=1}^{k}(z_{q,i} - z_{j,i})^2}.\]
+
+Metode \textit{nearest neighbor} memilih citra training dengan jarak terkecil. Label subjek dari citra tersebut menjadi hasil prediksi. Implementasi program membandingkan kuadrat jarak untuk mencari nilai minimum, kemudian mengembalikan jarak Euclidean untuk hasilnya. Jika terdapat jarak yang sama, citra training dengan indeks terkecil yang dipilih.
+
+Metode ini selalu memilih salah satu subjek yang tersedia pada data training. Implementasi saat ini belum menggunakan ambang jarak untuk menyatakan bahwa citra kueri berasal dari subjek yang tidak dikenal. Oleh karena itu, hasil prediksi perlu dianalisis bersama jarak dan kondisi citra, bukan dianggap sebagai kepastian identitas.
+
+% BAB 3 - Implementasi
+\chapter{Implementasi}
+
+\section{Lingkungan Pengembangan dan Batasan}
+
+Aplikasi EigenTSAR dikembangkan sebagai aplikasi web menggunakan Next.js dan React dengan bahasa TypeScript. Antarmuka pengguna dan API berjalan dalam satu proyek Next.js, sehingga tidak terdapat server backend terpisah. API dijalankan pada runtime Node.js karena aplikasi menggunakan akses sistem berkas dan pemrosesan citra.
+
+Dependensi utama proyek meliputi Next.js 16.4.6, React 19.3.0, Math.js untuk operasi matriks, dan Sharp untuk membaca serta memproses citra. Proyek memerlukan Node.js versi 20.9.0 atau lebih baru. Versi dependensi dan perintah aplikasi tercatat pada berkas \texttt{package.json} dan \texttt{package-lock.json}.
+
+Dataset dasar dibaca dari folder \texttt{data/} dan berkas \texttt{data/manifest.json}. Citra yang ditambahkan melalui aplikasi disimpan secara lokal pada \texttt{data/uploads/}. Dengan demikian, lingkungan yang menjalankan aplikasi harus memiliki dataset dan izin untuk membaca serta menulis folder data tersebut.
+
+Aplikasi menerima citra JPEG atau PNG dengan ukuran maksimum 10 MB. Prapemrosesan mengubah seluruh citra menjadi ukuran tetap, yaitu 64 piksel lebar dan 80 piksel tinggi. Sistem tidak melakukan deteksi atau pemotongan wajah otomatis, sehingga kualitas hasil tetap dipengaruhi oleh posisi wajah, latar belakang, pencahayaan, ekspresi, dan sudut pengambilan gambar.
+
+\section{Struktur Repositori}
+
+Repositori menggabungkan halaman web, API, algoritma, data, dan laporan dalam satu proyek. Folder \texttt{test/} terpisah belum tersedia; beberapa utilitas validasi dan eksperimen berada di \texttt{src/scripts/}.
+
+\begin{verbatim}
+kel52/
+|-- data/
+|   |-- manifest.json
+|   |-- train/
+|   |-- validation/
+|   `-- uploads/
+|-- docs/
+|   |-- kel52.pdf
+|   |-- kel52.tex
+|   `-- image/
+|-- public/
+|-- src/
+|   |-- app/
+|   |   |-- api/
+|   |   |-- dataset/
+|   |   |-- recognize/
+|   |   `-- page.tsx
+|   |-- components/
+|   |-- lib/
+|   |   |-- image/
+|   |   |-- math/
+|   |   `-- model/
+|   |-- scripts/
+|   `-- instrumentation.ts
+|-- package.json
+|-- package-lock.json
+`-- README.md
+\end{verbatim}
+
+Folder \texttt{src/app/} berisi halaman web dan API routes. Folder \texttt{src/components/} berisi komponen antarmuka yang digunakan ulang. Folder \texttt{src/lib/image/} menangani prapemrosesan citra, sedangkan \texttt{src/lib/math/} berisi operasi matriks, algoritma Jacobi, SVD, dan PCA.
+
+Folder \texttt{src/lib/model/} menangani pemuatan dataset, penyimpanan status model, pengenalan, dan penambahan citra. Folder \texttt{src/scripts/} berisi utilitas untuk membentuk manifest, membangun visualisasi model, dan mengevaluasi nilai $k$. Folder \texttt{data/train/} dan \texttt{data/validation/} menyimpan citra dataset lokal. Folder \texttt{data/uploads/} dibuat atau digunakan untuk menyimpan citra yang ditambahkan melalui aplikasi.
+
+\section{Arsitektur Aplikasi}
+
+Antarmuka dan API berada dalam aplikasi Next.js yang sama. Peramban menampilkan halaman dan mengirim permintaan HTTP ke API routes. API memvalidasi masukan, lalu memanggil modul pemrosesan citra dan model. Dataset serta citra hasil unggahan dibaca atau ditulis pada folder \texttt{data/}.
+
+\begin{figure}[H]
+  \centering
+  \begingroup
+  \setlength{\fboxsep}{8pt}
+  \setlength{\fboxrule}{0.7pt}
+
+  \fbox{\parbox{0.82\linewidth}{\centering
+    \textbf{Antarmuka Pengguna}\\
+    \small
+    Halaman React: Daftar Subjek, Kenali Wajah, Dataset, dan Pengaturan $k$
+  }}
+  \par\vspace{0.08cm}
+
+  {\Large $\Downarrow$}\par
+  {\small Permintaan HTTP: JSON atau FormData}\par
+  \vspace{0.08cm}
+
+  \fbox{\parbox{0.82\linewidth}{\centering
+    \textbf{API Routes Next.js}\\
+    \small
+    Health, model, subjects, recognize, dataset, dan image
+  }}
+  \par\vspace{0.08cm}
+
+  {\Large $\Downarrow$}\par
+  {\small Validasi masukan dan pemanggilan fungsi server}\par
+  \vspace{0.08cm}
+
+  \fbox{\parbox{0.82\linewidth}{\centering
+    \textbf{Modul Server}\\
+    \small
+    Prapemrosesan citra, pengelolaan dataset, PCA/SVD, dan pengenalan wajah
+  }}
+  \par\vspace{0.08cm}
+
+  {\Large $\updownarrow$}\par
+  {\small Membaca dan menyimpan citra serta manifest}\par
+  \vspace{0.08cm}
+
+  \fbox{\parbox{0.82\linewidth}{\centering
+    \textbf{Penyimpanan Lokal}\\
+    \small
+    \texttt{data/manifest.json}, \texttt{data/train/},
+    \texttt{data/validation/}, dan \texttt{data/uploads/}
+  }}
+
+  \endgroup
+  \caption{Arsitektur aplikasi EigenTSAR}
+  \label{fig:arsitektur}
+\end{figure}
+
+Saat server dimulai, \texttt{src/instrumentation.ts} memanggil proses pemuatan model. Status model disimpan di memori server. API model menyediakan informasi status, nilai $k$, jumlah citra, dan jumlah subjek. Jika pengguna mengubah $k$ atau menambahkan citra, server membangun model baru dan memperbarui statusnya setelah proses pembangunan berhasil.
+
+\section{Alur Program}
+
+Alur kerja aplikasi terdiri atas pemuatan model, pengenalan citra, serta penambahan citra ke dataset.
+
+\begin{enumerate}
+  \item Server Next.js dimulai dan menjalankan proses pemuatan model melalui \texttt{instrumentation.ts}.
+  \item Modul dataset membaca \texttt{data/manifest.json}, lalu memuat citra training yang terdaftar. Entri tambahan pada manifest unggahan juga dimasukkan ke data training.
+  \item Setiap citra training melalui prapemrosesan, kemudian dibentuk menjadi kolom pada matriks data.
+  \item Program menghitung \textit{mean face}, memusatkan data, membentuk basis eigenfaces, dan menyimpan proyeksi citra training ke dalam model.
+  \item Pengguna mengunggah citra kueri melalui halaman pengenalan. Server memvalidasi berkas dan menjalankan prapemrosesan yang sama dengan citra training.
+  \item Vektor citra kueri dikurangi dengan \textit{mean face}, lalu diproyeksikan ke ruang eigenfaces.
+  \item Program membandingkan proyeksi kueri dengan proyeksi citra training menggunakan jarak Euclidean. Label dari citra training dengan jarak terkecil menjadi hasil prediksi.
+  \item Jika pengguna menambahkan citra dataset, server menyimpan citra dan memperbarui manifest tambahan, lalu membangun ulang model menggunakan data training terbaru.
+\end{enumerate}
+
+\section{Penanganan Kesalahan}
+
+Validasi dilakukan pada antarmuka dan API. Antarmuka menampilkan pesan status ketika model sedang dimuat, dibangun ulang, atau mengalami kesalahan. API mengembalikan respons JSON yang berisi kode dan pesan kesalahan agar antarmuka dapat menampilkan penjelasan yang sesuai.
+
+Masukan ditolak apabila berkas tidak dipilih, kosong, bukan JPEG atau PNG, melebihi batas 10 MB, atau isi berkas tidak dapat dibaca sebagai citra. Pada permintaan penambahan dataset, pengguna harus memilih tepat satu cara: menggunakan subjek yang sudah terdaftar melalui \texttt{subjectId}, atau membuat subjek baru melalui \texttt{newSubjectName}. Nama subjek baru dibatasi 1--32 karakter berupa huruf, angka, garis bawah, atau tanda hubung.
+
+Beberapa kondisi kesalahan yang ditangani aplikasi adalah:
+
+\begin{itemize}
+  \item status 400 untuk JSON, form, citra, nilai $k$, atau identitas subjek yang tidak valid;
+  \item status 409 jika citra duplikat diunggah atau nama subjek baru sudah digunakan;
+  \item status 413 jika ukuran citra melampaui batas 10 MB;
+  \item status 503 jika model belum siap atau sedang dibangun; dan
+  \item status 500 jika proses pengenalan, penyimpanan kueri, atau pembangunan ulang model gagal.
+\end{itemize}
+
+Pembaruan model dilakukan setelah model baru berhasil dibangun. Jika proses pembangunan gagal setelah sebuah citra baru disimpan, aplikasi mencoba membatalkan penambahan tersebut. Model aktif sebelumnya tetap digunakan sampai penggantinya berhasil dibentuk.
+
+\section{Implementasi Algoritma Utama}
+
+\subsection{Prapemrosesan Citra}
+
+\subsection{Jacobi dan SVD}
+
+\subsection{PCA dan Eigenfaces}
+
+\subsection{Pengenalan dan Jarak}
+
+\subsection{Penambahan Dataset dan Rebuild Model}
+
+\section{Endpoint API}
+
+\section{Antarmuka Web}
+
+% BAB 4 - Eksperimen
+\chapter{Eksperimen}
+
+\section{Lingkungan dan Data Pengujian}
+
+\section{Pengujian Algoritma dan API}
+
+\section{Pengujian Antarmuka}
+
+\subsection{Halaman Daftar Subjek}
+
+\subsection{Hasil Pengenalan}
+
+\section{Eksperimen Nilai $k$}
+
+\section{Analisis Hasil}
+
+\section{Analisis Kesalahan}
+
+% BAB 5 - Penutup
+\chapter{Penutup}
+
+\section{Kesimpulan}
+
+\section{Kelebihan dan Kekurangan}
+
+\section{Saran}
+
+\section{Refleksi Anggota Kelompok}
+
+% Daftar pustaka
+\chapter*{Daftar Pustaka}
+\addcontentsline{toc}{chapter}{Daftar Pustaka}
+
+% Lampiran
+\chapter*{Lampiran}
+\addcontentsline{toc}{chapter}{Lampiran}
+
+\section*{A. Tautan Repositori}
+\addcontentsline{toc}{section}{A. Tautan Repositori}
+\url{https://github.com/Onot31/algeo26-tb2-Kel52}
+
+\section*{B. Tautan Video}
+\addcontentsline{toc}{section}{B. Tautan Video}
+\url{-}
+
+\section*{D. Form Penggunaan Generative AI}
+\addcontentsline{toc}{section}{D. Form Penggunaan Generative AI}
+
+\end{document}
