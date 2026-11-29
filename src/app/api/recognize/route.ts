@@ -8,9 +8,6 @@ import { imageToVector } from "@/lib/image/initialization";
 import { modelStatus, snapshot } from "@/lib/model/store";
 import { recognize } from "@/lib/model/recognize";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 const QUERY_DIR = path.resolve("data/uploads/query");
 
 const TIE_RULE =

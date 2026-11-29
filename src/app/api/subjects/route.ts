@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { snapshot } from "@/lib/model/store";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 function errorResponse(status: number, code: string, message: string) {
   return NextResponse.json(
     { error: { code, message } },

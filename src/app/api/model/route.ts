@@ -3,9 +3,6 @@ import { FEATURE_DIM } from "@/lib/config";
 import { modelStatus, rebuild, snapshot } from "@/lib/model/store";
 import type { ModelSnapshot } from "@/lib/model/types";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 function errorResponse(status: number, code: string, message: string) {
   return NextResponse.json(
     { error: { code, message } },
