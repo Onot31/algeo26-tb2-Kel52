@@ -2,7 +2,7 @@ import { DEFAULT_K, IMAGE_HEIGHT, IMAGE_WIDTH } from "@/lib/config";
 import { buildPca } from "@/lib/math/pca";
 import { loadSplit, type ManifestEntry } from "./dataset";
 import type { ModelSnapshot } from "./types";
-import { saveUpload } from "./upload";
+import { saveUpload, removeUpload } from "./upload";
 
 type Store = {
   current: ModelSnapshot | null;
@@ -17,18 +17,16 @@ const holder = globalThis as typeof globalThis & { [KEY]?: Store };
 
 function store(): Store {
   if (!holder[KEY]) {
-    holder[KEY] = { current: null, error: null, tail: Promise.resolve(), pending: null };
+    holder[KEY] = {
+      current: null,
+      error: null,
+      tail: Promise.resolve(),
+      pending: null,
+      pendingJobs: 0,
+    };
   }
   return holder[KEY];
 }
-
-holder[KEY] = {
-  current: null,
-  error: null,
-  tail: Promise.resolve(),
-  pending: null,
-  pendingJobs: 0,
-};
 
 export function enqueue<T>(job: () => Promise<T>): Promise<T> {
   const s = store();
@@ -94,19 +92,34 @@ export function warm(k: number = DEFAULT_K): Promise<ModelSnapshot> {
   return s.pending;
 }
 
-export function addImage(
-  buffer: Buffer,
-  subjectId?: string,
-  newSubjectName?: string,
-): Promise<{ entry: ManifestEntry; snapshot: ModelSnapshot }> {
+export function addImage( buffer: Buffer, subjectId?: string, newSubjectName?: string ): Promise<{ entry: ManifestEntry; snapshot: ModelSnapshot }> {
   const s = store();
   const k = s.current ? s.current.k : DEFAULT_K;
+
   return enqueue(async () => {
-    const entry = await saveUpload(buffer, subjectId, newSubjectName);
-    const next = await build(k);
-    s.current = next;
-    s.error = null;
-    return { entry, snapshot: next };
+    let entry: ManifestEntry | null = null;
+
+    try {
+      entry = await saveUpload(buffer, subjectId, newSubjectName);
+
+      const next = await build(k);
+
+      s.current = next;
+      s.error = null;
+
+      return { entry, snapshot: next };
+    } catch (err) {
+      if (entry) {
+        await removeUpload(entry).catch((cleanupErr) => {
+          console.error(
+            "[eigentsar] rollback upload gagal:",
+            cleanupErr,
+          );
+        });
+      }
+
+      throw err;
+    }
   }).catch((err) => {
     s.error = err instanceof Error ? err.message : String(err);
     throw err;

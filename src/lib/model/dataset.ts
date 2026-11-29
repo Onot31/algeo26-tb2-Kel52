@@ -36,13 +36,32 @@ export async function loadManifest(): Promise<Record<Split, ManifestEntry[]>> {
 }
 
 export async function loadExtra(): Promise<ManifestEntry[]> {
-  let raw: { entries?: ManifestEntry[] };
+  let content: string;
+
   try {
-    raw = JSON.parse(await fs.readFile(extraFile(), "utf8")) as { entries?: ManifestEntry[] };
-  } catch {
-    return [];
+    content = await fs.readFile(extraFile(), "utf8");
+  } catch (err) {
+    const code =
+      typeof err === "object" && err !== null && "code" in err
+        ? err.code
+        : undefined;
+
+    if (code === "ENOENT") return [];
+    throw new Error("Tidak bisa membaca extra-manifest.json");
   }
-  return Array.isArray(raw.entries) ? raw.entries : [];
+
+  let raw: { entries?: unknown };
+  try {
+    raw = JSON.parse(content) as { entries?: unknown };
+  } catch {
+    throw new Error("Isi extra-manifest.json bukan JSON yang valid");
+  }
+
+  if (!Array.isArray(raw.entries)) {
+    throw new Error("extra-manifest.json tidak memiliki daftar entries yang valid");
+  }
+
+  return raw.entries as ManifestEntry[];
 }
 
 async function sources(split: Split): Promise<Source[]> {
